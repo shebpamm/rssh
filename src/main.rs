@@ -1,18 +1,26 @@
-use std::env;
-
-fn is_ssh_argument(arg: &String) -> bool {
-    return !is_rssh_argument(arg);
-}
-
-fn is_rssh_argument(arg: &String) -> bool {
-    return arg.starts_with("--rssh-");
-}
+mod args;
+mod ssh;
 
 fn main() {
     let ssh_binary = "ssh";
 
-    let ssh_arguments = env::args().skip(1).filter(is_ssh_argument).collect::<Vec<String>>();
+    let ssh_arguments = args::ssh_arguments();
+    let rssh_arguments = args::rssh_arguments();
 
     println!("SSH Binary: {}", ssh_binary);
     println!("SSH Arguments: {:?}", ssh_arguments);
+    println!("RSSH Arguments: {:?}", rssh_arguments);
+
+    let ssh_command = ssh::SSHCommand::builder()
+        .args(ssh_arguments)
+        .pre_exec_hook("log_start", || {
+            println!("Starting SSH command execution...");
+        })
+        .post_exec_hook("log_end", || {
+            println!("Finished SSH command execution.");
+        })
+        .build();
+
+
+    ssh_command.execute();
 }
