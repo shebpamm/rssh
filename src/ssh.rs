@@ -6,8 +6,8 @@ pub struct SSHArgs<'a> {
 }
 
 impl <'a> SSHArgs<'a> {
-    pub fn new(args: &'a [String]) -> Self {
-        SSHArgs { raw: args }
+    pub fn host(&self) -> Option<&'a String> {
+        self.raw.iter().find(|arg| !arg.starts_with('-'))
     }
 }
 
@@ -68,6 +68,8 @@ impl SSHCommandBuilder {
     }
 
     pub fn args(mut self, args: Vec<String>) -> Self {
+        // Should find a better way to manage lifetimes here
+        // Not ideal...
         self.args = SSHArgs { raw: Box::leak(args.into_boxed_slice()) };
         self
     }
