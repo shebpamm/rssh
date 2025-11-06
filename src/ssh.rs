@@ -1,3 +1,5 @@
+use std::process::Command;
+
 struct Hook {
     name: String,
     func: Box<dyn Fn()>,
@@ -23,8 +25,10 @@ impl SSHCommand {
             (hook.func)();
         }
 
-        // Here you would normally execute the SSH command with the provided args.
-        println!("Executing SSH command with args: {:?}", self.args);
+        Command::new("ssh")
+            .args(&self.args)
+            .status()
+            .expect("failed to execute ssh command");
 
         for hook in &self.command_hooks.post_exec {
             (hook.func)();
